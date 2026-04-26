@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English B1 Arcade — Examen Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0e27;
+    --bg-mid: #0f1535;
+    --bg-card: #161c42;
+    --bg-card-hover: #1d2453;
+    --neon-yellow: #fff200;
+    --neon-pink: #ff2e93;
+    --neon-cyan: #00f0ff;
+    --neon-green: #00ff7b;
+    --neon-red: #ff4d4d;
+    --neon-purple: #a855f7;
+    --neon-orange: #ff9f1c;
+    --text-light: #f5f5f8;
+    --text-muted: #8b93c4;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --shadow-glow: 0 0 24px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { overflow-x: hidden; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-light);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 15% 20%, rgba(255, 46, 147, 0.12) 0%, transparent 45%),
+      radial-gradient(ellipse at 85% 80%, rgba(0, 240, 255, 0.10) 0%, transparent 45%),
+      radial-gradient(ellipse at 50% 50%, rgba(168, 85, 247, 0.06) 0%, transparent 60%),
+      linear-gradient(180deg, var(--bg-deep) 0%, #050818 100%);
+    background-attachment: fixed;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+    padding: 28px 0 20px;
+    position: relative;
+  }
+
+  .title-wrap {
+    display: inline-block;
+    position: relative;
+  }
+
+  .title {
+    font-family: 'Bungee', cursive;
+    font-size: clamp(36px, 8vw, 76px);
+    letter-spacing: 1px;
+    background: linear-gradient(135deg, #fff200 0%, #ff2e93 50%, #00f0ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+    filter: drop-shadow(0 0 30px rgba(255, 46, 147, 0.3));
+  }
+
+  .title-tag {
+    position: absolute;
+    top: -8px;
+    right: -42px;
+    background: var(--neon-pink);
+    color: var(--bg-deep);
+    font-family: 'Bungee', cursive;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transform: rotate(8deg);
+    box-shadow: 0 4px 16px rgba(255, 46, 147, 0.5);
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 0.95rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 12px;
+  }
+
+  .top-bar {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  .stat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .stat-badge.score { color: var(--neon-yellow); border-color: rgba(255, 242, 0, 0.3); }
+  .stat-badge.streak { color: var(--neon-pink); border-color: rgba(255, 46, 147, 0.3); }
+  .stat-badge.stars { color: var(--neon-cyan); border-color: rgba(0, 240, 255, 0.3); }
+
+  .section-title {
+    font-family: 'Bungee', cursive;
+    font-size: 14px;
+    color: var(--text-muted);
+    letter-spacing: 4px;
+    margin: 24px 0 16px 4px;
+    text-transform: uppercase;
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 16px;
+  }
+
+  .game-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 22px;
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    overflow: hidden;
+    --card-color: var(--neon-pink);
+  }
+
+  .game-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--card-color);
+    transform: scaleX(0.15);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+  }
+
+  .game-card::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -30%;
+    width: 200px;
+    height: 200px;
+    background: var(--card-color);
+    opacity: 0.06;
+    border-radius: 50%;
+    filter: blur(40px);
+    transition: opacity 0.3s ease;
+  }
+
+  .game-card:hover {
+    transform: translateY(-5px);
+    background: var(--bg-card-hover);
+    border-color: var(--card-color);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  .game-card:hover::before { transform: scaleX(1); }
+  .game-card:hover::after { opacity: 0.18; }
+
+  .card-icon {
+    font-size: 38px;
+    margin-bottom: 12px;
+    display: inline-block;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-title {
+    font-family: 'Bungee', cursive;
+    font-size: 17px;
+    margin-bottom: 6px;
+    color: var(--text-light);
+    position: relative;
+    z-index: 1;
+    letter-spacing: 0.5px;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    line-height: 1.5;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-stars { display: flex; gap: 2px; font-size: 14px; }
+  .card-stars .star { color: rgba(255, 255, 255, 0.15); }
+  .card-stars .star.earned { color: var(--neon-yellow); filter: drop-shadow(0 0 6px var(--neon-yellow)); }
+
+  .game-view {
+    background: var(--bg-card);
+    border-radius: 24px;
+    padding: 32px;
+    border: 1px solid var(--border-subtle);
+    position: relative;
+    overflow: hidden;
+    animation: slideIn 0.4s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .game-view::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent-color, var(--neon-pink)), transparent);
+  }
+
+  .game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .game-title {
+    font-family: 'Bungee', cursive;
+    font-size: clamp(20px, 4vw, 28px);
+    color: var(--accent-color, var(--neon-pink));
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .back-btn {
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    padding: 8px 16px;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .back-btn:hover {
+    border-color: var(--neon-pink);
+    color: var(--neon-pink);
+    background: rgba(255, 46, 147, 0.08);
+  }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 100px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-yellow));
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 100px;
+    box-shadow: 0 0 12px rgba(255, 242, 0, 0.4);
+  }
+
+  .progress-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 700;
+    min-width: 55px;
+    text-align: right;
+  }
+
+  .question-container { animation: fadeIn 0.4s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question {
+    font-size: clamp(18px, 3.5vw, 24px);
+    font-weight: 500;
+    margin-bottom: 28px;
+    line-height: 1.4;
+    color: var(--text-light);
+  }
+
+  .question .blank {
+    display: inline-block;
+    min-width: 80px;
+    border-bottom: 3px solid var(--accent-color, var(--neon-pink));
+    margin: 0 4px;
+    text-align: center;
+    color: var(--accent-color, var(--neon-pink));
+    font-weight: 700;
+  }
+
+  .question .highlight { color: var(--neon-yellow); font-weight: 700; }
+
+  .question-hint {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: -16px;
+    margin-bottom: 24px;
+    font-style: italic;
+  }
+
+  .options { display: grid; gap: 10px; }
+  .options.cols-2 { grid-template-columns: 1fr 1fr; }
+  .options.cols-4 { grid-template-columns: repeat(2, 1fr); }
+
+  @media (min-width: 600px) {
+    .options.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .option {
+    background: rgba(255, 255, 255, 0.04);
+    border: 2px solid var(--border-subtle);
+    color: var(--text-light);
+    padding: 16px 20px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: left;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option .opt-letter {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    text-align: center;
+    line-height: 24px;
+    font-size: 12px;
+    font-weight: 800;
+    margin-right: 10px;
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+
+  .option:hover:not(:disabled):not(.correct):not(.wrong) {
+    background: rgba(255, 242, 0, 0.06);
+    border-color: var(--neon-yellow);
+    transform: translateX(3px);
+  }
+
+  .option:hover:not(:disabled) .opt-letter {
+    background: var(--neon-yellow);
+    color: var(--bg-deep);
+  }
+
+  .option.correct {
+    background: rgba(0, 255, 123, 0.12);
+    border-color: var(--neon-green);
+    color: var(--neon-green);
+    animation: correctPulse 0.5s ease;
+  }
+
+  .option.correct .opt-letter { background: var(--neon-green); color: var(--bg-deep); }
+
+  .option.wrong {
+    background: rgba(255, 77, 77, 0.12);
+    border-color: var(--neon-red);
+    color: var(--neon-red);
+    animation: shakeIt 0.4s ease;
+  }
+
+  .option.wrong .opt-letter { background: var(--neon-red); color: var(--bg-deep); }
+
+  @keyframes correctPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+
+  @keyframes shakeIt {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .option:disabled { cursor: not-allowed; }
+
+  .binary-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 12px;
+  }
+
+  .binary-btn {
+    padding: 28px 16px;
+    font-family: 'Bungee', cursive;
+    font-size: 28px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 2px solid var(--border-subtle);
+    color: var(--text-light);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 2px;
+  }
+
+  .binary-btn:hover:not(:disabled):not(.correct):not(.wrong) {
+    background: rgba(0, 240, 255, 0.08);
+    border-color: var(--neon-cyan);
+    transform: scale(1.03);
+  }
+
+  .binary-btn.correct {
+    background: rgba(0, 255, 123, 0.15);
+    border-color: var(--neon-green);
+    color: var(--neon-green);
+  }
+
+  .binary-btn.wrong {
+    background: rgba(255, 77, 77, 0.15);
+    border-color: var(--neon-red);
+    color: var(--neon-red);
+  }
+
+  .typing-container {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .infinitive-display { text-align: center; margin-bottom: 24px; }
+
+  .infinitive-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .infinitive-word {
+    font-family: 'Bungee', cursive;
+    font-size: clamp(36px, 7vw, 56px);
+    color: var(--neon-yellow);
+    letter-spacing: 2px;
+    text-shadow: 0 0 30px rgba(255, 242, 0, 0.4);
+  }
+
+  .input-group { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  @media (max-width: 500px) {
+    .input-group { grid-template-columns: 1fr; }
+  }
+
+  .input-block label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .input-answer {
+    background: rgba(255, 255, 255, 0.04);
+    border: 2px solid var(--border-subtle);
+    color: var(--text-light);
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    width: 100%;
+    transition: all 0.2s;
+    text-transform: lowercase;
+  }
+
+  .input-answer:focus {
+    outline: none;
+    border-color: var(--neon-cyan);
+    background: rgba(0, 240, 255, 0.04);
+    box-shadow: 0 0 0 4px rgba(0, 240, 255, 0.1);
+  }
+
+  .input-answer.correct {
+    border-color: var(--neon-green);
+    background: rgba(0, 255, 123, 0.08);
+    color: var(--neon-green);
+  }
+
+  .input-answer.wrong {
+    border-color: var(--neon-red);
+    background: rgba(255, 77, 77, 0.08);
+    color: var(--neon-red);
+  }
+
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .match-col { display: flex; flex-direction: column; gap: 8px; }
+
+  .match-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 2px solid var(--border-subtle);
+    color: var(--text-light);
+    padding: 14px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    transition: all 0.2s;
+    line-height: 1.3;
+  }
+
+  .match-card.left { font-family: 'Bungee', cursive; font-size: 15px; letter-spacing: 0.5px; }
+
+  .match-card:hover:not(.matched):not(.selected) {
+    background: rgba(255, 46, 147, 0.08);
+    border-color: var(--neon-pink);
+  }
+
+  .match-card.selected {
+    background: rgba(255, 242, 0, 0.15);
+    border-color: var(--neon-yellow);
+    color: var(--neon-yellow);
+    transform: scale(1.02);
+  }
+
+  .match-card.matched {
+    background: rgba(0, 255, 123, 0.1);
+    border-color: var(--neon-green);
+    color: var(--neon-green);
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .match-card.flash-wrong {
+    animation: shakeIt 0.4s ease;
+    background: rgba(255, 77, 77, 0.15);
+    border-color: var(--neon-red);
+  }
+
+  .feedback {
+    margin-top: 18px;
+    padding: 16px 20px;
+    border-radius: 14px;
+    font-weight: 500;
+    border-left: 4px solid;
+    animation: fadeIn 0.3s ease;
+    line-height: 1.5;
+  }
+
+  .feedback.correct { background: rgba(0, 255, 123, 0.08); border-color: var(--neon-green); }
+  .feedback.correct .fb-title { color: var(--neon-green); }
+  .feedback.wrong { background: rgba(255, 77, 77, 0.08); border-color: var(--neon-red); }
+  .feedback.wrong .fb-title { color: var(--neon-red); }
+
+  .fb-title {
+    font-family: 'Bungee', cursive;
+    font-size: 14px;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+
+  .fb-explain { font-size: 14px; color: var(--text-light); }
+  .fb-explain b { color: var(--neon-yellow); font-weight: 700; }
+
+  .next-btn {
+    margin-top: 20px;
+    background: linear-gradient(135deg, var(--neon-yellow), var(--neon-pink));
+    border: none;
+    color: var(--bg-deep);
+    padding: 14px 36px;
+    border-radius: 100px;
+    font-family: 'Bungee', cursive;
+    font-size: 15px;
+    cursor: pointer;
+    letter-spacing: 1.5px;
+    transition: all 0.2s;
+    box-shadow: 0 8px 24px rgba(255, 46, 147, 0.3);
+  }
+
+  .next-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(255, 46, 147, 0.5);
+  }
+
+  .submit-btn {
+    margin-top: 8px;
+    background: var(--neon-cyan);
+    border: none;
+    color: var(--bg-deep);
+    padding: 14px 32px;
+    border-radius: 100px;
+    font-family: 'Bungee', cursive;
+    font-size: 14px;
+    cursor: pointer;
+    letter-spacing: 1.5px;
+    transition: all 0.2s;
+    width: 100%;
+  }
+
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 240, 255, 0.4); }
+
+  .results { text-align: center; padding: 30px 20px; animation: fadeIn 0.5s ease; }
+
+  .results-emoji {
+    font-size: 84px;
+    margin-bottom: 16px;
+    display: inline-block;
+    animation: bounce 0.6s ease;
+  }
+
+  @keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-20px); }
+    60% { transform: translateY(-10px); }
+  }
+
+  .results-title {
+    font-family: 'Bungee', cursive;
+    font-size: clamp(28px, 6vw, 42px);
+    background: linear-gradient(135deg, var(--neon-yellow), var(--neon-pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+
+  .results-subtitle { color: var(--text-muted); font-size: 16px; margin-bottom: 28px; }
+
+  .results-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .stat-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    padding: 18px 12px;
+    border-radius: 14px;
+  }
+
+  .stat-value { font-family: 'Bungee', cursive; font-size: 32px; line-height: 1; margin-bottom: 6px; }
+  .stat-value.score { color: var(--neon-yellow); }
+  .stat-value.correct { color: var(--neon-green); }
+  .stat-value.percent { color: var(--neon-cyan); }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+  }
+
+  .results-stars { display: flex; justify-content: center; gap: 12px; margin-bottom: 28px; }
+
+  .results-stars .star {
+    font-size: 36px;
+    color: rgba(255, 255, 255, 0.15);
+    transition: all 0.4s ease;
+  }
+
+  .results-stars .star.earned {
+    color: var(--neon-yellow);
+    filter: drop-shadow(0 0 16px var(--neon-yellow));
+    animation: starPop 0.6s ease;
+  }
+
+  @keyframes starPop {
+    0% { transform: scale(0) rotate(-45deg); }
+    60% { transform: scale(1.3) rotate(0); }
+    100% { transform: scale(1) rotate(0); }
+  }
+
+  .results-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    z-index: 1000;
+    border-radius: 2px;
+    animation: confettiFall 3s ease-out forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  @media (max-width: 600px) {
+    .container { padding: 16px 12px 40px; }
+    .game-view { padding: 20px 16px; }
+    .question { font-size: 18px; }
+    .options.cols-2 { grid-template-columns: 1fr; }
+    .menu-grid { grid-template-columns: 1fr; }
+    .game-card { padding: 18px; }
+  }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--bg-card-hover); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--neon-pink); }
+
+  .tip-banner {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(0, 240, 255, 0.05));
+    border: 1px solid rgba(168, 85, 247, 0.25);
+    padding: 16px 20px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .tip-banner .tip-icon { font-size: 24px; flex-shrink: 0; }
+  .tip-banner .tip-text { font-size: 14px; color: var(--text-light); line-height: 1.5; }
+  .tip-banner .tip-text b { color: var(--neon-purple); }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-wrap">
+        <h1 class="title">English<br>B1 Arcade</h1>
+        <span class="title-tag">EXAM MODE</span>
+      </div>
+      <p class="subtitle">¡Prepara tu examen jugando!</p>
+      <div class="top-bar">
+        <div class="stat-badge score">⭐ <span id="totalScore">0</span> PTS</div>
+        <div class="stat-badge stars">🏆 <span id="totalStars">0</span>/30 ESTRELLAS</div>
+        <div class="stat-badge streak" id="streakBadge" style="display:none;">🔥 <span id="streakCount">0</span></div>
+      </div>
+    </header>
+    <main id="main"></main>
+  </div>
+
+<script>
+const GAMES = [
+  {
+    id: 'tenses',
+    title: 'Tense Master',
+    icon: '🕐',
+    color: '#ff2e93',
+    desc: 'Past Simple, Present Perfect & PP Continuous',
+    type: 'mc',
+    questions: [
+      { q: "I _____ a great film yesterday.", opts: ["watch","watched","have watched","have been watching"], a: 1, ex: "Past Simple porque hay un tiempo terminado: <b>yesterday</b>." },
+      { q: "She _____ to Italy three times.", opts: ["went","goes","has been","has been going"], a: 2, ex: "Present Perfect para experiencias de vida: <b>three times</b> sin decir cuándo." },
+      { q: "Look! It _____ for two hours. The streets are wet.", opts: ["rained","has rained","has been raining","is raining"], a: 2, ex: "Present Perfect Continuous: acción que <b>empezó en el pasado, sigue ahora y enfatiza la duración</b>." },
+      { q: "When I was a child, I _____ horror films.", opts: ["didn't like","haven't liked","don't like","wasn't liking"], a: 0, ex: "Past Simple: <b>when I was a child</b> es un periodo terminado." },
+      { q: "Hurry up! The kids _____ all the cake!", opts: ["ate","were eating","have eaten","had eaten"], a: 2, ex: "Present Perfect: el resultado se ve <b>ahora</b> (¡no queda tarta!)." },
+      { q: "He _____ English for 5 years and his level is excellent now.", opts: ["studied","is studying","has been studying","studies"], a: 2, ex: "Present Perfect Continuous: acción <b>continua que sigue en el presente</b> (for 5 years)." },
+      { q: "We _____ each other since 2020.", opts: ["know","knew","have known","have been knowing"], a: 2, ex: "Present Perfect con <i>since</i>. <b>Know</b> es un verbo de estado, NO se usa en continuo." },
+      { q: "The phone _____ a minute ago.", opts: ["rings","rang","has rung","was ringing"], a: 1, ex: "Past Simple: <b>a minute ago</b> = momento concreto del pasado." }
+    ]
+  },
+  {
+    id: 'irregular',
+    title: 'Irregular Verbs',
+    icon: '🔥',
+    color: '#fff200',
+    desc: 'Escribe past simple y past participle',
+    type: 'typing',
+    questions: [
+      { inf: "go", past: ["went"], pp: ["gone"] },
+      { inf: "eat", past: ["ate"], pp: ["eaten"] },
+      { inf: "see", past: ["saw"], pp: ["seen"] },
+      { inf: "write", past: ["wrote"], pp: ["written"] },
+      { inf: "take", past: ["took"], pp: ["taken"] },
+      { inf: "drink", past: ["drank"], pp: ["drunk"] },
+      { inf: "break", past: ["broke"], pp: ["broken"] },
+      { inf: "choose", past: ["chose"], pp: ["chosen"] },
+      { inf: "give", past: ["gave"], pp: ["given"] },
+      { inf: "forget", past: ["forgot"], pp: ["forgotten","forgot"] }
+    ]
+  },
+  {
+    id: 'jay',
+    title: 'Just / Already / Yet',
+    icon: '⚡',
+    color: '#00f0ff',
+    desc: 'Marcadores del Present Perfect',
+    type: 'mc',
+    questions: [
+      { q: "Hurry up! The film has _____ started.", opts: ["just","already","yet"], a: 1, ex: "<b>already</b> = ya (antes de lo esperado), entre have/has y participio." },
+      { q: "Have you finished your homework _____?", opts: ["just","already","yet"], a: 2, ex: "<b>yet</b> en preguntas (= ya), siempre al final." },
+      { q: "I've _____ arrived. I'll call you back.", opts: ["just","already","yet"], a: 0, ex: "<b>just</b> = acabar de (hace un momento)." },
+      { q: "Don't worry, I haven't called her _____.", opts: ["just","already","yet"], a: 2, ex: "<b>yet</b> en negativas (= todavía), al final." },
+      { q: "She has _____ told me three times. I know!", opts: ["just","already","yet"], a: 1, ex: "<b>already</b> enfatiza que algo ocurrió antes de lo esperado." },
+      { q: "I've _____ finished, look at my notebook!", opts: ["just","already","yet"], a: 0, ex: "<b>just</b> = recién, hace un momento." }
+    ]
+  },
+  {
+    id: 'forsince',
+    title: 'For vs Since',
+    icon: '⏰',
+    color: '#a855f7',
+    desc: 'Periodo o punto en el tiempo',
+    type: 'binary',
+    questions: [
+      { q: "I've lived here _____ 2018.", opts: ["FOR","SINCE"], a: 1, ex: "<b>since</b> + punto en el tiempo (2018)." },
+      { q: "We've been friends _____ ten years.", opts: ["FOR","SINCE"], a: 0, ex: "<b>for</b> + duración (ten years)." },
+      { q: "She hasn't seen him _____ Christmas.", opts: ["FOR","SINCE"], a: 1, ex: "<b>since</b> + momento concreto (Christmas)." },
+      { q: "It's been raining _____ three hours.", opts: ["FOR","SINCE"], a: 0, ex: "<b>for</b> + periodo (three hours)." },
+      { q: "I've worked here _____ I left university.", opts: ["FOR","SINCE"], a: 1, ex: "<b>since</b> + cláusula con momento del pasado." },
+      { q: "He has been ill _____ Monday.", opts: ["FOR","SINCE"], a: 1, ex: "<b>since</b> + día (Monday)." },
+      { q: "They've been married _____ 25 years.", opts: ["FOR","SINCE"], a: 0, ex: "<b>for</b> + cantidad de tiempo (25 years)." },
+      { q: "We haven't spoken _____ last summer.", opts: ["FOR","SINCE"], a: 1, ex: "<b>since</b> + momento (last summer)." }
+    ]
+  },
+  {
+    id: 'articles',
+    title: 'Articles',
+    icon: '📰',
+    color: '#00ff7b',
+    desc: 'a / an / the / sin artículo',
+    type: 'mc',
+    questions: [
+      { q: "I bought _____ apple at the market.", opts: ["a","an","the","—"], a: 1, ex: "<b>an</b> antes de sonido vocálico (a-pple)." },
+      { q: "_____ Sun is the closest star to Earth.", opts: ["A","An","The","—"], a: 2, ex: "<b>The</b> con cosas únicas (Sun, Moon, Earth)." },
+      { q: "I love _____ chocolate. It's my weakness.", opts: ["a","an","the","—"], a: 3, ex: "Sin artículo con incontables en sentido <b>general</b>." },
+      { q: "She plays _____ guitar in a band.", opts: ["a","an","the","—"], a: 2, ex: "<b>The</b> + instrumentos musicales (play the guitar/piano)." },
+      { q: "My brother is _____ engineer.", opts: ["a","an","the","—"], a: 1, ex: "<b>an</b> + profesión que empieza por vocal (engineer)." },
+      { q: "_____ Spain is in southern Europe.", opts: ["A","An","The","—"], a: 3, ex: "Países en general SIN artículo (excepto The USA, The UK)." },
+      { q: "Can you pass me _____ salt, please?", opts: ["a","an","the","—"], a: 2, ex: "<b>the</b> porque es la sal específica que está en la mesa." },
+      { q: "I have _____ breakfast at 8 a.m. every day.", opts: ["a","an","the","—"], a: 3, ex: "Sin artículo con <b>comidas</b> (breakfast, lunch, dinner)." }
+    ]
+  },
+  {
+    id: 'comp',
+    title: 'Comparisons',
+    icon: '🏆',
+    color: '#ff9f1c',
+    desc: 'Comparativos y superlativos',
+    type: 'mc',
+    questions: [
+      { q: "My brother is _____ than me. (TALL)", opts: ["taller","more tall","tallest","more taller"], a: 0, ex: "Adjetivos cortos: adj + <b>-er + than</b>." },
+      { q: "This is _____ film I've ever seen. (GOOD)", opts: ["the goodest","the better","the best","the most good"], a: 2, ex: "<b>good → better → the best</b> (irregular)." },
+      { q: "Anna is _____ student in the class. (INTELLIGENT)", opts: ["the intelligentest","the most intelligent","more intelligent","the more intelligent"], a: 1, ex: "Adjetivos largos: <b>the most + adj</b>." },
+      { q: "Today is _____ than yesterday. (HOT)", opts: ["hoter","hotter","more hot","the hottest"], a: 1, ex: "Adjetivos CVC (consonante-vocal-consonante): se <b>dobla la última consonante</b>." },
+      { q: "Mount Everest is _____ mountain in the world. (HIGH)", opts: ["higher","the higher","the highest","most high"], a: 2, ex: "Superlativo: <b>the + adj + -est</b>." },
+      { q: "This book is _____ than that one. (INTERESTING)", opts: ["interestinger","more interesting","the most interesting","most interesting"], a: 1, ex: "Adjetivos largos: <b>more + adj + than</b>." },
+      { q: "Her hair is as long _____ mine.", opts: ["than","that","as","of"], a: 2, ex: "Estructura <b>as ... as</b> = tan ... como (igualdad)." },
+      { q: "Driving is _____ than riding a bike. (DANGEROUS)", opts: ["dangerouser","more dangerous","the most dangerous","more dangerouser"], a: 1, ex: "Adjetivos largos: <b>more + adj + than</b>." }
+    ]
+  },
+  {
+    id: 'pronouns',
+    title: 'Pronouns & Quantifiers',
+    icon: '🔍',
+    color: '#ff2e93',
+    desc: 'someone / anyone / all / some / none',
+    type: 'mc',
+    questions: [
+      { q: "There's _____ at the door. Can you check?", opts: ["someone","anyone","no one","everyone"], a: 0, ex: "<b>someone</b> en frases afirmativas." },
+      { q: "I don't have _____ to wear tonight.", opts: ["something","anything","nothing","everything"], a: 1, ex: "<b>anything</b> en frases negativas." },
+      { q: "_____ knows the answer. The class is silent.", opts: ["Someone","Anyone","Nobody","Everyone"], a: 2, ex: "<b>Nobody</b> ya es negativo, así que el verbo va en afirmativo (knows)." },
+      { q: "_____ is ready for the trip!", opts: ["Something","Anything","Nothing","Everything"], a: 3, ex: "<b>Everything</b> = todo (afirmativo)." },
+      { q: "I tried the cookies, but _____ of them were tasty.", opts: ["all","some","any","none"], a: 3, ex: "<b>none of them</b> = ninguno (significado negativo)." },
+      { q: "_____ of my friends came to the party. It was packed!", opts: ["All","Some","Any","None"], a: 0, ex: "<b>All of them</b> = todos (afirmativo)." },
+      { q: "Do you have _____ of these books at home?", opts: ["all","some","any","none"], a: 2, ex: "<b>any</b> en preguntas (¿alguno?)." },
+      { q: "I looked at the photos. _____ of them were good. I'll pick one.", opts: ["All","Some","Any","None"], a: 1, ex: "<b>Some of them</b> = algunos (afirmativa, parte de un grupo)." }
+    ]
+  },
+  {
+    id: 'advice',
+    title: 'Giving Advice',
+    icon: '💡',
+    color: '#00f0ff',
+    desc: 'should / ought to / had better',
+    type: 'mc',
+    questions: [
+      { q: "You're tired. You _____ go to bed early.", opts: ["should","had better not","ought not to","shouldn't"], a: 0, ex: "<b>should</b> = consejo normal." },
+      { q: "It's a serious situation. You _____ tell the truth or you'll be in trouble!", opts: ["should","ought not to","had better","shouldn't"], a: 2, ex: "<b>had better</b> = consejo fuerte con advertencia (¡o pasará algo malo!)." },
+      { q: "We _____ recycle more to save the planet.", opts: ["had better not","ought to","ought not to","shouldn't"], a: 1, ex: "<b>ought to</b> + infinitivo = consejo (forma más formal de should)." },
+      { q: "You _____ smoke. It's really bad for your health.", opts: ["should","ought to","had better","shouldn't"], a: 3, ex: "<b>shouldn't</b> = no deberías (consejo negativo)." },
+      { q: "The exam is in 30 minutes! You _____ study NOW!", opts: ["should not","had better not","had better","ought not to"], a: 2, ex: "<b>had better</b> = urgencia + advertencia." },
+      { q: "You _____ play with your phone in class. The teacher is watching!", opts: ["had better","ought to","had better not","should"], a: 2, ex: "Negativa de <i>had better</i> = <b>had better not</b> (NO 'had not better')." }
+    ]
+  },
+  {
+    id: 'vocab',
+    title: 'Vocab Match',
+    icon: '📚',
+    color: '#a855f7',
+    desc: 'Empareja palabras y definiciones',
+    type: 'match',
+    rounds: [
+      {
+        title: "School Subjects",
+        pairs: [
+          { l: "Maths", r: "Numbers, equations and geometry" },
+          { l: "Biology", r: "Plants, animals and the human body" },
+          { l: "Geography", r: "Countries, mountains and the Earth" },
+          { l: "History", r: "Past events and civilizations" }
+        ]
+      },
+      {
+        title: "Thinking Verbs",
+        pairs: [
+          { l: "Believe", r: "To think something is true" },
+          { l: "Wonder", r: "To ask yourself a question" },
+          { l: "Suppose", r: "To assume something is the case" },
+          { l: "Realize", r: "To finally understand" }
+        ]
+      },
+      {
+        title: "Musical Instruments",
+        pairs: [
+          { l: "Piano", r: "Keyboard with hammers and strings" },
+          { l: "Trumpet", r: "Brass wind instrument with valves" },
+          { l: "Maracas", r: "Small percussion that you shake" },
+          { l: "Cello", r: "Large string instrument played sitting" }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'phrasal',
+    title: 'Phrasal Verbs OUT',
+    icon: '💥',
+    color: '#ff9f1c',
+    desc: 'Verbos compuestos con "out"',
+    type: 'mc',
+    questions: [
+      { q: "I need to _____ this form before the deadline.", opts: ["fill out","find out","run out","work out"], a: 0, ex: "<b>fill out</b> = rellenar (un formulario)." },
+      { q: "We've _____ of milk! I'll buy some.", opts: ["found out","run out","carried out","handed out"], a: 1, ex: "<b>run out (of)</b> = quedarse sin algo." },
+      { q: "She goes to the gym to _____ every morning.", opts: ["check out","stand out","work out","point out"], a: 2, ex: "<b>work out</b> = hacer ejercicio." },
+      { q: "Let's _____ tonight! I don't want to cook.", opts: ["eat out","try out","hang out","fill out"], a: 0, ex: "<b>eat out</b> = comer fuera (en restaurante)." },
+      { q: "The teacher _____ the exams to the students.", opts: ["found out","handed out","ran out","worked out"], a: 1, ex: "<b>hand out</b> = repartir." },
+      { q: "Her bright red dress really _____ in the crowd.", opts: ["stood out","fell out","worked out","ate out"], a: 0, ex: "<b>stand out</b> = destacar." },
+      { q: "I finally _____ the truth about what happened.", opts: ["worked out","found out","filled out","ran out"], a: 1, ex: "<b>find out</b> = descubrir, enterarse." },
+      { q: "Can you _____ the mistake in this sentence?", opts: ["point out","check out","try out","run out"], a: 0, ex: "<b>point out</b> = señalar, indicar." }
+    ]
+  }
+];
+
+let state = {
+  view: 'menu',
+  game: null,
+  qIndex: 0,
+  correct: 0,
+  totalScore: 0,
+  gameStars: {},
+  streak: 0,
+  matchSelected: null,
+  matchRound: 0,
+  matchPaired: 0,
+  matchTotalPaired: 0,
+  matchAttempts: 0
+};
+
+const main = document.getElementById('main');
+const totalScoreEl = document.getElementById('totalScore');
+const totalStarsEl = document.getElementById('totalStars');
+const streakBadge = document.getElementById('streakBadge');
+const streakCountEl = document.getElementById('streakCount');
+
+function escapeHTML(str) {
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function calcStars(correct, total) {
+  const pct = correct / total;
+  if (pct >= 0.9) return 3;
+  if (pct >= 0.7) return 2;
+  if (pct >= 0.5) return 1;
+  return 0;
+}
+
+function updateTopBar() {
+  totalScoreEl.textContent = state.totalScore;
+  let stars = 0;
+  Object.values(state.gameStars).forEach(s => stars += s);
+  totalStarsEl.textContent = stars;
+  if (state.streak >= 3) {
+    streakBadge.style.display = 'inline-flex';
+    streakCountEl.textContent = state.streak;
+  } else {
+    streakBadge.style.display = 'none';
+  }
+}
+
+function fireConfetti(count = 60) {
+  const colors = ['#fff200','#ff2e93','#00f0ff','#00ff7b','#a855f7','#ff9f1c'];
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay = Math.random() * 0.5 + 's';
+    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+  }
+}
+
+function renderMenu() {
+  state.view = 'menu';
+  let html = `
+    <div class="tip-banner">
+      <span class="tip-icon">💡</span>
+      <div class="tip-text">
+        <b>¿Cómo funciona?</b> Cada mini-juego cubre un tema del examen. Consigue 3⭐ contestando bien al 90% o más. ¡Sigue rachas para ganar bonus! 🔥
+      </div>
+    </div>
+    <div class="section-title">⚡ Mini-juegos</div>
+    <div class="menu-grid">
+  `;
+  GAMES.forEach(g => {
+    const stars = state.gameStars[g.id] || 0;
+    let starsHtml = '';
+    for (let i = 0; i < 3; i++) {
+      starsHtml += `<span class="star ${i < stars ? 'earned' : ''}">★</span>`;
+    }
+    const numQ = g.type === 'match' ? g.rounds.reduce((sum,r)=>sum+r.pairs.length, 0) : g.questions.length;
+    html += `
+      <div class="game-card" style="--card-color: ${g.color}" onclick="startGame('${g.id}')">
+        <div class="card-icon">${g.icon}</div>
+        <h3 class="card-title">${g.title}</h3>
+        <p class="card-desc">${g.desc}</p>
+        <div class="card-meta">
+          <span>${numQ} ${g.type === 'match' ? 'pares' : 'preguntas'}</span>
+          <div class="card-stars">${starsHtml}</div>
+        </div>
+      </div>
+    `;
+  });
+  html += '</div>';
+  main.innerHTML = html;
+  updateTopBar();
+}
+
+function startGame(gameId) {
+  state.game = GAMES.find(g => g.id === gameId);
+  state.qIndex = 0;
+  state.correct = 0;
+  state.streak = 0;
+  state.view = 'game';
+
+  if (state.game.type !== 'match') {
+    state.game = { ...state.game, questions: shuffle(state.game.questions) };
+  } else {
+    state.matchRound = 0;
+    state.matchPaired = 0;
+    state.matchTotalPaired = 0;
+    state.matchAttempts = 0;
+    state.matchSelected = null;
+  }
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const g = state.game;
+
+  if (g.type === 'match') {
+    return renderMatch();
+  }
+
+  const total = g.questions.length;
+  const q = g.questions[state.qIndex];
+  const progress = ((state.qIndex) / total) * 100;
+
+  let html = `
+    <div class="game-view" style="--accent-color: ${g.color}">
+      <div class="game-header">
+        <h2 class="game-title">${g.icon} ${g.title}</h2>
+        <button class="back-btn" onclick="renderMenu()">← Volver</button>
+      </div>
+      <div class="progress-row">
+        <div class="progress-bar"><div class="progress-fill" style="width: ${progress}%"></div></div>
+        <div class="progress-text">${state.qIndex + 1}/${total}</div>
+      </div>
+      <div class="question-container" id="qContainer">
+  `;
+
+  if (g.type === 'mc') {
+    html += renderMC(q);
+  } else if (g.type === 'binary') {
+    html += renderBinary(q);
+  } else if (g.type === 'typing') {
+    html += renderTyping(q);
+  }
+
+  html += `</div></div>`;
+  main.innerHTML = html;
+
+  if (g.type === 'typing') {
+    setTimeout(() => {
+      const inp = document.getElementById('inputPast');
+      if (inp) inp.focus();
+    }, 100);
+  }
+}
+
+function renderMC(q) {
+  let questionText = escapeHTML(q.q).replace(/_____/g, '<span class="blank">_____</span>');
+  let html = `<div class="question">${questionText}</div>`;
+  const cls = q.opts.length === 4 ? 'cols-4' : (q.opts.length === 2 ? 'cols-2' : '');
+  html += `<div class="options ${cls}" id="opts">`;
+  q.opts.forEach((opt, i) => {
+    const letter = String.fromCharCode(65 + i);
+    html += `<button class="option" onclick="answerMC(${i})"><span class="opt-letter">${letter}</span>${escapeHTML(opt)}</button>`;
+  });
+  html += `</div><div id="feedback"></div>`;
+  return html;
+}
+
+function answerMC(idx) {
+  const g = state.game;
+  const q = g.questions[state.qIndex];
+  const opts = document.querySelectorAll('#opts .option');
+  opts.forEach(o => o.disabled = true);
+  opts[q.a].classList.add('correct');
+  if (idx !== q.a) {
+    opts[idx].classList.add('wrong');
+  }
+  showFeedback(idx === q.a, q.ex, q.opts[q.a]);
+  scoreAnswer(idx === q.a);
+}
+
+function renderBinary(q) {
+  let questionText = escapeHTML(q.q).replace(/_____/g, '<span class="blank">_____</span>');
+  let html = `<div class="question">${questionText}</div>`;
+  html += `<div class="binary-options" id="opts">`;
+  q.opts.forEach((opt, i) => {
+    html += `<button class="binary-btn" onclick="answerBinary(${i})">${escapeHTML(opt)}</button>`;
+  });
+  html += `</div><div id="feedback"></div>`;
+  return html;
+}
+
+function answerBinary(idx) {
+  const g = state.game;
+  const q = g.questions[state.qIndex];
+  const opts = document.querySelectorAll('#opts .binary-btn');
+  opts.forEach(o => o.disabled = true);
+  opts[q.a].classList.add('correct');
+  if (idx !== q.a) opts[idx].classList.add('wrong');
+  showFeedback(idx === q.a, q.ex, q.opts[q.a]);
+  scoreAnswer(idx === q.a);
+}
+
+function renderTyping(q) {
+  let html = `
+    <div class="typing-container">
+      <div class="infinitive-display">
+        <div class="infinitive-label">Infinitivo</div>
+        <div class="infinitive-word">${escapeHTML(q.inf)}</div>
+      </div>
+      <div class="input-group">
+        <div class="input-block">
+          <label>Past Simple</label>
+          <input type="text" class="input-answer" id="inputPast" autocomplete="off" spellcheck="false" onkeypress="if(event.key==='Enter') document.getElementById('inputPP').focus();">
+        </div>
+        <div class="input-block">
+          <label>Past Participle</label>
+          <input type="text" class="input-answer" id="inputPP" autocomplete="off" spellcheck="false" onkeypress="if(event.key==='Enter') answerTyping();">
+        </div>
+      </div>
+    </div>
+    <button class="submit-btn" onclick="answerTyping()">COMPROBAR</button>
+    <div id="feedback"></div>
+  `;
+  return html;
+}
+
+function answerTyping() {
+  const g = state.game;
+  const q = g.questions[state.qIndex];
+  const past = document.getElementById('inputPast').value.trim().toLowerCase();
+  const pp = document.getElementById('inputPP').value.trim().toLowerCase();
+  if (!past || !pp) return;
+
+  const pastOK = q.past.includes(past);
+  const ppOK = q.pp.includes(pp);
+  const allOK = pastOK && ppOK;
+
+  document.getElementById('inputPast').classList.add(pastOK ? 'correct' : 'wrong');
+  document.getElementById('inputPP').classList.add(ppOK ? 'correct' : 'wrong');
+  document.getElementById('inputPast').disabled = true;
+  document.getElementById('inputPP').disabled = true;
+  document.querySelector('.submit-btn').style.display = 'none';
+
+  const correctText = `<b>${q.inf}</b> → <b>${q.past[0]}</b> → <b>${q.pp[0]}</b>`;
+  showFeedback(allOK, correctText, '');
+  scoreAnswer(allOK);
+}
+
+function renderMatch() {
+  const g = state.game;
+  const round = g.rounds[state.matchRound];
+  const totalRounds = g.rounds.length;
+  const allPairs = g.rounds.reduce((sum,r)=>sum+r.pairs.length, 0);
+  const progress = (state.matchTotalPaired / allPairs) * 100;
+
+  if (!round._shuffled) {
+    round._leftOrder = round.pairs.map((p, i) => i);
+    round._rightOrder = shuffle(round.pairs.map((p, i) => i));
+    round._matched = new Set();
+    round._shuffled = true;
+  }
+
+  let html = `
+    <div class="game-view" style="--accent-color: ${g.color}">
+      <div class="game-header">
+        <h2 class="game-title">${g.icon} ${g.title}</h2>
+        <button class="back-btn" onclick="renderMenu()">← Volver</button>
+      </div>
+      <div class="progress-row">
+        <div class="progress-bar"><div class="progress-fill" style="width: ${progress}%"></div></div>
+        <div class="progress-text">${state.matchTotalPaired}/${allPairs}</div>
+      </div>
+      <div class="question">${round.title} <span style="color: var(--text-muted); font-size: 14px; font-weight: 500;">(Ronda ${state.matchRound + 1}/${totalRounds})</span></div>
+      <div class="question-hint">Toca una palabra de la izquierda y luego su definición a la derecha.</div>
+      <div class="match-grid">
+        <div class="match-col" id="leftCol">
+  `;
+  round._leftOrder.forEach(i => {
+    const matched = round._matched.has(i);
+    html += `<button class="match-card left ${matched ? 'matched' : ''}" data-side="L" data-idx="${i}" onclick="selectMatch('L', ${i})" ${matched ? 'disabled' : ''}>${escapeHTML(round.pairs[i].l)}</button>`;
+  });
+  html += '</div><div class="match-col" id="rightCol">';
+  round._rightOrder.forEach(i => {
+    const matched = round._matched.has(i);
+    html += `<button class="match-card right ${matched ? 'matched' : ''}" data-side="R" data-idx="${i}" onclick="selectMatch('R', ${i})" ${matched ? 'disabled' : ''}>${escapeHTML(round.pairs[i].r)}</button>`;
+  });
+  html += `</div></div><div id="feedback"></div></div>`;
+  main.innerHTML = html;
+}
+
+function selectMatch(side, idx) {
+  const g = state.game;
+  const round = g.rounds[state.matchRound];
+  if (round._matched.has(idx) && state.matchSelected?.idx !== idx) return;
+
+  if (!state.matchSelected) {
+    state.matchSelected = { side, idx };
+    document.querySelector(`.match-card[data-side="${side}"][data-idx="${idx}"]`).classList.add('selected');
+    return;
+  }
+
+  if (state.matchSelected.side === side && state.matchSelected.idx === idx) {
+    document.querySelector(`.match-card[data-side="${side}"][data-idx="${idx}"]`).classList.remove('selected');
+    state.matchSelected = null;
+    return;
+  }
+
+  if (state.matchSelected.side === side) {
+    document.querySelectorAll('.match-card.selected').forEach(c => c.classList.remove('selected'));
+    state.matchSelected = { side, idx };
+    document.querySelector(`.match-card[data-side="${side}"][data-idx="${idx}"]`).classList.add('selected');
+    return;
+  }
+
+  state.matchAttempts++;
+  const firstIdx = state.matchSelected.idx;
+  const secondIdx = idx;
+  const firstSide = state.matchSelected.side;
+  const leftIdx = firstSide === 'L' ? firstIdx : secondIdx;
+  const rightIdx = firstSide === 'R' ? firstIdx : secondIdx;
+  const cardA = document.querySelector(`.match-card[data-side="${firstSide}"][data-idx="${firstIdx}"]`);
+  const cardB = document.querySelector(`.match-card[data-side="${side}"][data-idx="${secondIdx}"]`);
+
+  if (leftIdx === rightIdx) {
+    round._matched.add(leftIdx);
+    cardA.classList.remove('selected');
+    cardA.classList.add('matched');
+    cardB.classList.add('matched');
+    cardA.disabled = true;
+    cardB.disabled = true;
+    state.matchSelected = null;
+    state.matchPaired++;
+    state.matchTotalPaired++;
+    state.totalScore += 10;
+    state.streak++;
+    if (state.streak >= 3) state.totalScore += 5;
+    updateTopBar();
+
+    const allPairs = g.rounds.reduce((sum,r)=>sum+r.pairs.length, 0);
+    const pf = document.querySelector('.progress-fill');
+    if (pf) pf.style.width = ((state.matchTotalPaired / allPairs) * 100) + '%';
+    document.querySelector('.progress-text').textContent = `${state.matchTotalPaired}/${allPairs}`;
+
+    if (round._matched.size === round.pairs.length) {
+      setTimeout(() => {
+        if (state.matchRound + 1 < g.rounds.length) {
+          state.matchRound++;
+          renderMatch();
+        } else {
+          state.correct = state.matchTotalPaired;
+          showResults(state.matchTotalPaired, state.matchAttempts < state.matchTotalPaired * 1.3 ? 3 : (state.matchAttempts < state.matchTotalPaired * 1.7 ? 2 : 1));
+        }
+      }, 700);
+    }
+  } else {
+    state.streak = 0;
+    cardA.classList.remove('selected');
+    cardA.classList.add('flash-wrong');
+    cardB.classList.add('flash-wrong');
+    setTimeout(() => {
+      cardA.classList.remove('flash-wrong');
+      cardB.classList.remove('flash-wrong');
+    }, 500);
+    state.matchSelected = null;
+    updateTopBar();
+  }
+}
+
+function showFeedback(correct, explanation, correctAnswer) {
+  const fb = document.getElementById('feedback');
+  if (!fb) return;
+  if (correct) {
+    fb.innerHTML = `
+      <div class="feedback correct">
+        <div class="fb-title">✓ ¡CORRECTO! ${state.streak >= 2 ? '🔥 ' + (state.streak + 1) + ' seguidas' : ''}</div>
+        <div class="fb-explain">${explanation}</div>
+      </div>
+      <button class="next-btn" onclick="nextQuestion()">${state.qIndex + 1 >= state.game.questions.length ? 'VER RESULTADO →' : 'SIGUIENTE →'}</button>
+    `;
+  } else {
+    fb.innerHTML = `
+      <div class="feedback wrong">
+        <div class="fb-title">✗ INCORRECTO</div>
+        <div class="fb-explain">${correctAnswer ? '<b>Respuesta correcta:</b> ' + escapeHTML(correctAnswer) + '<br>' : ''}${explanation}</div>
+      </div>
+      <button class="next-btn" onclick="nextQuestion()">${state.qIndex + 1 >= state.game.questions.length ? 'VER RESULTADO →' : 'SIGUIENTE →'}</button>
+    `;
+  }
+}
+
+function scoreAnswer(correct) {
+  if (correct) {
+    state.correct++;
+    state.streak++;
+    state.totalScore += 10;
+    if (state.streak >= 3) {
+      state.totalScore += 5;
+    }
+  } else {
+    state.streak = 0;
+  }
+  updateTopBar();
+}
+
+function nextQuestion() {
+  state.qIndex++;
+  if (state.qIndex >= state.game.questions.length) {
+    const stars = calcStars(state.correct, state.game.questions.length);
+    showResults(state.correct, stars);
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResults(correct, stars) {
+  state.view = 'results';
+  const g = state.game;
+  const total = g.type === 'match'
+    ? g.rounds.reduce((sum,r)=>sum+r.pairs.length, 0)
+    : g.questions.length;
+  const pct = Math.round((correct / total) * 100);
+
+  const prevStars = state.gameStars[g.id] || 0;
+  if (stars > prevStars) state.gameStars[g.id] = stars;
+
+  let emoji, title, sub;
+  if (stars === 3) { emoji = '🎉'; title = '¡PERFECTO!'; sub = 'Eres una máquina del inglés 🚀'; fireConfetti(80); }
+  else if (stars === 2) { emoji = '👏'; title = '¡MUY BIEN!'; sub = 'Casi lo bordas. Repite para 3 estrellas.'; fireConfetti(40); }
+  else if (stars === 1) { emoji = '👍'; title = 'BIEN'; sub = 'Has aprobado. ¡A por más!'; }
+  else { emoji = '💪'; title = 'A SEGUIR'; sub = 'Repasa la teoría e inténtalo otra vez.'; }
+
+  let starsHtml = '';
+  for (let i = 0; i < 3; i++) {
+    starsHtml += `<span class="star ${i < stars ? 'earned' : ''}" style="animation-delay: ${i * 0.15}s">★</span>`;
+  }
+
+  main.innerHTML = `
+    <div class="game-view" style="--accent-color: ${g.color}">
+      <div class="results">
+        <div class="results-emoji">${emoji}</div>
+        <h2 class="results-title">${title}</h2>
+        <p class="results-subtitle">${sub}</p>
+        <div class="results-stars">${starsHtml}</div>
+        <div class="results-stats">
+          <div class="stat-box">
+            <div class="stat-value correct">${correct}/${total}</div>
+            <div class="stat-label">Correctas</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value percent">${pct}%</div>
+            <div class="stat-label">Acierto</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value score">+${correct * 10}</div>
+            <div class="stat-label">Puntos</div>
+          </div>
+        </div>
+        <div class="results-actions">
+          <button class="next-btn" onclick="startGame('${g.id}')">🔄 REINTENTAR</button>
+          <button class="back-btn" style="padding: 14px 28px;" onclick="renderMenu()">🏠 MENÚ</button>
+        </div>
+      </div>
+    </div>
+  `;
+  updateTopBar();
+}
+
+renderMenu();
+</script>
+</body>
+</html>
